@@ -105,6 +105,11 @@ deck-config-leech-action-tooltip =
     
     `Suspend Card`: In addition to tagging the note, hide the card until it is
     manually unsuspended.
+deck-config-leech-only-if-young = Only mark if young again
+deck-config-leech-only-if-young-tooltip =
+    If enabled, cards are only marked as leeches at the configured threshold
+    when pressing `Again` makes the card young again:
+    stability under 21 days with FSRS, or interval under 21 days without FSRS.
 
 ## Burying section
 
@@ -147,6 +152,10 @@ deck-config-new-gather-priority-tooltip-2 =
     
     `Descending position`: Gathers cards by descending position (due #), which is typically
     the latest-added first.
+
+    `Ascending/descending retrievability (RWKV)`: Gathers cards by RWKV retrievability when
+    RWKV queue scores are available. Cards without an RWKV score fall back to ascending position.
+    These are desktop-only RWKV gather modes.
     
     `Random notes`: Picks notes at random, then gathers all of its cards.
     
@@ -201,6 +210,10 @@ deck-config-new-gather-priority-deck-then-random-notes = Deck, then random notes
 deck-config-new-gather-priority-position-lowest-first = Ascending position
 # Gather new cards ordered by position number, descending (highest to lowest).
 deck-config-new-gather-priority-position-highest-first = Descending position
+# Gather new cards ordered by RWKV retrievability percentage, ascending (0% to 100%, least retrievable to most easily retrievable).
+deck-config-new-gather-priority-ascending-retrievability = Ascending retrievability (RWKV)
+# Gather new cards ordered by RWKV retrievability percentage, descending (100% to 0%, most easily retrievable to least retrievable).
+deck-config-new-gather-priority-descending-retrievability = Descending retrievability (RWKV)
 # Gather the cards ordered by random notes, ensuring all cards of the same note are grouped together.
 deck-config-new-gather-priority-random-notes = Random notes
 # Gather new cards randomly.
@@ -291,7 +304,11 @@ deck-config-advanced-title = Advanced
 deck-config-maximum-interval-tooltip =
     The maximum number of days a review card will wait. When reviews have
     reached the limit, `Hard`, `Good` and `Easy` will all give the same delay.
-    The shorter you set this, the greater your workload will be.
+    The shorter you set this, the greater your workload will be. You can enter
+    values like 1d, 1w, 1m, or 1y.
+deck-config-fsrs-minimum-interval-tooltip =
+    The minimum interval for FSRS same-day learning and relearning cards, such as
+    1s, 1m, 1h, or 1d.
 deck-config-starting-ease-tooltip =
     The ease multiplier new cards start with. By default, the `Good` button on a
     newly-learned card will delay the next review by 2.5x the previous delay.
@@ -305,6 +322,74 @@ deck-config-interval-modifier-tooltip =
 deck-config-hard-interval-tooltip = The multiplier applied to a review interval when answering `Hard`.
 deck-config-new-interval-tooltip = The multiplier applied to a review interval when answering `Again`.
 deck-config-minimum-interval-tooltip = The minimum interval given to a review card after answering `Again`.
+deck-config-rwkv-review-enabled = RWKV review override
+deck-config-rwkv-review-enabled-tooltip =
+    When a desktop RWKV backend is configured, use its review-time
+    retrievability and interval predictions for this preset. Other clients
+    continue to use SM2 or FSRS.
+deck-config-rwkv-review-instant-order = Use RWKV-Instant for R ordering
+deck-config-rwkv-review-instant-order-tooltip =
+    When the review sort order is retrievability, use RWKV-Instant
+    retrievability scores for review queue ordering. RWKV-Curve intervals are
+    still used while RWKV review is enabled, even when this is disabled.
+deck-config-rwkv-review-candidate-refresh = Fast RWKV R-order refresh
+deck-config-rwkv-review-candidate-refresh-tooltip =
+    When RWKV-Instant R ordering is active and an existing queue score map is
+    available, refresh only the best stale candidates in the selected R order
+    instead of rescoring the whole deck tree. The candidate count is the RWKV
+    batch size.
+deck-config-rwkv-review-batch-size = RWKV batch size
+deck-config-rwkv-review-batch-size-tooltip =
+    Number of cards scored per RWKV model call. 512 is recommended for CPU;
+    larger values can improve throughput but use more memory.
+deck-config-rwkv-review-batch-size-current = { $cards } cards per batch
+deck-config-rwkv-review-batch-size-memory = ~{ $memory } state memory
+deck-config-rwkv-review-batch-size-recommended = recommended
+deck-config-rwkv-review-refresh-interval = RWKV refresh interval
+deck-config-rwkv-review-refresh-interval-tooltip =
+    Number of answered reviews between RWKV queue rescoring runs. 1 updates the
+    queue after every answer; larger values reduce review-time rescoring work.
+deck-config-rwkv-review-refresh-on-exit = RWKV refresh on reviewer exit
+deck-config-rwkv-review-refresh-on-exit-tooltip =
+    When enabled, Anki refreshes RWKV queue scores in the background after you
+    leave the reviewer, if at least one card was answered.
+deck-config-rwkv-review-allow-same-day-review = Allow same-day RWKV re-review
+deck-config-rwkv-review-allow-same-day-review-tooltip =
+    When enabled, RWKV may select a review card again after it was already
+    answered today, if its RWKV retrievability is at or below the target
+    retention. When disabled, answered cards wait until tomorrow.
+deck-config-rwkv-review-min-intervening-reviews = Minimum intervening reviews
+deck-config-rwkv-review-min-intervening-reviews-tooltip =
+    The number of other reviews that must be answered before RWKV may show the
+    same card again. 0 disables this guard.
+deck-config-rwkv-review-min-elapsed-secs = Minimum elapsed seconds
+deck-config-rwkv-review-min-elapsed-secs-tooltip =
+    The number of seconds that must pass before RWKV may show the same card
+    again. 0 disables this guard.
+deck-config-rwkv-review-dynamic-preset-replay = Dynamic RWKV preset replay
+deck-config-rwkv-review-dynamic-preset-replay-tooltip =
+    When enabled, RWKV state-cache building resolves add-on preset overlays and
+    re-evaluates dynamic preset rules during historical replay, so cards can
+    move between preset streams as their interval or repetition count changes.
+    Leave this disabled unless you use dynamic presets that can change a card's
+    preset during its lifetime.
+deck-config-rwkv-review-preset-tag-state = Use tags in RWKV preset state
+deck-config-rwkv-review-preset-tag-state-tooltip =
+    When enabled, RWKV folds non-outcome note tags into the preset stream, so
+    tagged material can build separate preset memory. Outcome-like tags such as
+    leech, AnkiMorphs am-* tags, and tags with components like fail, lapse,
+    wrong, or missed are ignored.
+deck-config-rwkv-review-japanese-feature-state = Use Japanese feature sets in RWKV preset state
+deck-config-rwkv-review-japanese-feature-state-tooltip =
+    Experimental. When enabled, RWKV folds coarse Japanese word features into
+    the preset stream, using the Front, Reading, Front_Kana, and Frequency
+    fields when present. Tags are not used by this option.
+deck-config-rwkv-review-self-correction = Enable RWKV self-correction
+deck-config-rwkv-review-self-correction-tooltip =
+    Experimental. When enabled, Anki applies a fixed post-RWKV correction layer
+    using the raw confidence bin, local hour, and card maturity/lapse features.
+    This changes displayed, stats, and queue-order retrievability, but does not
+    retrain RWKV or change RWKV-Curve intervals.
 deck-config-custom-scheduling = Custom scheduling
 deck-config-custom-scheduling-tooltip = Affects the entire collection. Use at your own risk!
 
@@ -323,6 +408,19 @@ deck-config-easy-days-reduced = Reduced
 deck-config-easy-days-minimum = Minimum
 deck-config-easy-days-no-normal-days = At least one day should be set to '{ deck-config-easy-days-normal }'.
 deck-config-easy-days-change = Existing reviews will not be rescheduled unless '{ deck-config-reschedule-cards-on-change }' is enabled in the FSRS options.
+deck-config-load-balancer-enabled = Enable load balancer
+deck-config-review-fuzz-enabled = Enable review fuzz
+deck-config-load-balancer-enabled-tooltip = Redistributes day-based review intervals within the available fuzz range to smooth out workload. Affects the entire collection.
+deck-config-review-fuzz-enabled-tooltip = Enables the review fuzz window for this preset. When disabled, day-based review intervals are scheduled without fuzz.
+deck-config-review-fuzz-title = Review fuzz
+deck-config-review-fuzz-base = Base fuzz (days)
+deck-config-review-fuzz-factor-short = Fuzz factor (2.5-7 days)
+deck-config-review-fuzz-factor-mid = Fuzz factor (7-20 days)
+deck-config-review-fuzz-factor-long = Fuzz factor (20+ days)
+deck-config-review-fuzz-preview = Review fuzz preview
+deck-config-default-fuzz = Default fuzz
+deck-config-current-fuzz = Current fuzz
+deck-config-selected-fuzz = Selected fuzz
 
 ## Adding/renaming
 
@@ -343,6 +441,7 @@ deck-config-confirm-remove-name = Remove { $name }?
 ## Other Buttons
 
 deck-config-save-button = Save
+deck-config-save-and-close = Save and Close
 deck-config-save-to-all-subdecks = Save to All Subdecks
 deck-config-save-and-optimize = Optimize All Presets
 deck-config-revert-button-tooltip = Restore this setting to its default value?
@@ -395,6 +494,7 @@ deck-config-must-have-400-reviews =
     } You must have at least 400 reviews for this operation.
 # Numbers that control how aggressively the FSRS algorithm schedules cards
 deck-config-weights = FSRS parameters
+deck-config-fsrs-version = FSRS version
 deck-config-compute-optimal-weights = Optimize FSRS parameters
 deck-config-optimize-button = Optimize Current Preset
 # Indicates that a given function or label, provided via the "text" variable, operates slowly.
@@ -404,12 +504,21 @@ deck-config-ignore-before = Ignore cards reviewed before
 deck-config-time-to-optimize = It's been a while - using the Optimize All Presets button is recommended.
 deck-config-evaluate-button = Evaluate
 deck-config-desired-retention = Desired retention
+deck-config-new-card-intervals = New card intervals at graduation
+deck-config-current-dr = Current DR
+deck-config-selected-dr = Selected DR
+deck-config-again-then-good = Again -> Good
+deck-config-again-then-again = Again -> Again
+deck-config-good-then-again = Good -> Again
+deck-config-good-then-good = Good -> Good
 deck-config-historical-retention = Historical retention
 deck-config-smaller-is-better = Smaller numbers indicate a better fit to your review history.
 deck-config-steps-too-large-for-fsrs = When FSRS is enabled, steps of 1 day or more are not recommended.
 deck-config-get-params = Get Params
 deck-config-complete = { $num }% complete.
 deck-config-iterations = Iteration: { $count }...
+deck-config-saving-optimized-presets = Saving optimized presets: { $current_count }/{ $total_count }...
+deck-config-rescheduling-cards = Rescheduling cards: { $current_cards_count }/{ $total_cards_count }...
 deck-config-reschedule-cards-on-change = Reschedule cards on change
 deck-config-fsrs-tooltip =
     Affects the entire collection.
@@ -504,7 +613,7 @@ deck-config-desired-retention-below-optimal = Your desired retention is below op
 deck-config-fsrs-simulator-experimental = FSRS Simulator (Experimental)
 deck-config-fsrs-simulate-desired-retention-experimental = FSRS Desired Retention Simulator (Experimental)
 deck-config-fsrs-simulate-save-preset = After optimizing, please save your deck preset before running the simulator.
-deck-config-fsrs-desired-retention-help-me-decide-experimental = Help Me Decide (Experimental)
+deck-config-fsrs-desired-retention-help-me-decide-experimental = Desired Retention: Help Me Decide
 deck-config-additional-new-cards-to-simulate = Additional new cards to simulate
 deck-config-simulate = Simulate
 deck-config-clear-last-simulate = Clear Last Simulation
@@ -525,6 +634,8 @@ deck-config-fsrs-simulator-ratio-tooltip2 = { $time } memorized cards per hour
 
 # Checkbox
 deck-config-health-check = Check health when optimizing
+# Button
+deck-config-health-check-button = Check Health
 # Message box showing the result of the health check
 deck-config-fsrs-bad-fit-warning = Health Check:
     Your memory is difficult for FSRS to predict. Recommendations:
