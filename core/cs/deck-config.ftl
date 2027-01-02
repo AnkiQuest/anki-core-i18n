@@ -27,7 +27,7 @@ deck-config-review-limit-tooltip =
 deck-config-limit-deck-v3 =
     Při studování balíčku, který má podřízené balíčky, limity nastavené pro každý 
     podřízený balíček řídí maximální počet karet nabraných z daného balíčku. 
-    Zvolené limity balíčků řídí celkový počet karet, které se zobrazí.
+    Limity zvoleného balíčku řídí celkový počet karet, které se zobrazí.
 deck-config-limit-new-bound-by-reviews =
     Limit opakování ovlivní limit nových karet. Například, jestliže je limit opakování 
     nastaven na 200, a čeká vás 190 opakování, bude zobrazeno maximálně 10 nových 
@@ -123,17 +123,14 @@ deck-config-bury-priority-tooltip =
 
 deck-config-ordering-title = Pořadí zobrazování
 deck-config-new-gather-priority = Pořadí nabírání nových karet
-deck-config-new-gather-priority-tooltip-2 =
-    `Balíček`: nabírá karty z každého balíčku v pořadí, začíná z vrchu. Karty z každého balíčku jsou
-    nabírány ve vzestupném pořadí. Jestliže se dosáhne denního limitu vybraného balíčku, nabírání 
-    karet se může zastavit dříve, než byly prověřeny všechny balíčky. Toto řazení je nejrychlejší pro
-    velké kolekce a umožňuje upřednostňovat podřízené balíčky, které jsou výše.
+deck-config-new-gather-priority-tooltip-3 =
+    `Balíček`: nabírá karty z každého podřízeného balíčku v pořadí, začíná z vrchu. Karty z každého podřízeného balíčku jsou nabírány ve vzestupném pořadí. Jestliže se dosáhne denního limitu vybraného balíčku, nabírání karet se může zastavit dříve, než byly prověřeny všechny podřízené balíčky. Toto řazení je nejrychlejší pro velké kolekce a umožňuje upřednostňovat podřízené balíčky, které jsou výše.
     
-    `Umístění vzestupně`: nabírá karty podle pozice (ke zkoušení) vzestupně, což je obvykle
-    nejstarší přidané jako první.
+    `Balíček, poté poznámky náhodně`: Podobně jako `Poznámky náhodně`, ale prochází podřízené balíčky v pořadí, stejně jako `Balíček`, přičemž v každém podřízeném balíčku vybírá poznámky náhodně a nabírá všechny jejich karty.
     
-    `Umístění sestupně`: nabírá karty podle pozice (ke zkoušení) sestupně, což je obvykle
-    nejnovější přidané jako první.
+    `Umístění vzestupně`: nabírá karty podle pozice (ke zkoušení) vzestupně, což obvykle znamená, že nejstarší karty nabere jako první.
+    
+    `Umístění sestupně`: nabírá karty podle pozice (ke zkoušení) sestupně, což obvykle znamená, že nejnovější karty nabere jako první.
     
     `Poznámky náhodně`: vybírá poznámky náhodně, poté nabere všechny jejich karty.
     
@@ -371,6 +368,7 @@ deck-config-invalid-parameters = Zadané parametry FSRS jsou neplatné. Ponechte
 deck-config-placeholder-parameters =
     Výchozí parametry
     (Pravidelně spouštějte „{ deck-config-optimize-button }“, aby se FSRS mohlo lépe přizpůsobit vaší paměti)
+deck-config-manual-parameter-edit-warning = Parametry by se měly měnit pouze pomocí tlačítka Optimalizovat. Jejich ruční editace se důrazně nedoporučuje.
 deck-config-not-enough-history = K provedení této operace není dostatečná historie opakování.
 deck-config-must-have-400-reviews =
     { $count ->
@@ -452,6 +450,7 @@ deck-config-checking-for-improvement = Hledají se vylepšení...
 deck-config-optimizing-preset = Optimalizuje se předvolba { $current_count }/{ $total_count }...
 deck-config-fsrs-must-be-enabled = Nejdříve musí být povoleno FSRS.
 deck-config-fsrs-params-optimal = FSRS parametry se nyní zdají být optimální.
+deck-config-fsrs-confirm-save-and-optimize = Tím se uloží všechny ostatní změny, které jste provedli. Opravdu chcete pokračovat?
 deck-config-fsrs-params-no-reviews = Nebyla nalezena žádná opakování. Ujistěte se, že je toto předvolba přiřazena ke všem balíčkům (včetně podřízených balíčků), které chcete optimalizovat, a zkuste to znovu.
 deck-config-wait-for-audio = Čekat na zvukovou stopu
 deck-config-show-reminder = Zobrazit upomínku
